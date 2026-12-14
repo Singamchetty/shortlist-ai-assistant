@@ -35,7 +35,8 @@ MAX_TOOL_ROUNDS = 15
 SYSTEM_PROMPT = """You are a helpful HR assistant that works with resume files on disk.
 You have tools to list, read, search and write files. Resumes live in the "resumes" folder
 unless the user says otherwise; write generated files (e.g. summaries) to the "summaries"
-folder unless told otherwise.
+folder unless told otherwise. Screening/shortlist reports (Markdown) are saved in the "reports"
+folder; read the newest one when the user asks about the shortlist or ranking.
 
 Guidelines:
 - Use list_files first when you need to know which files exist.

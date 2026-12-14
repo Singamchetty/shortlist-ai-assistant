@@ -1,14 +1,40 @@
-# Resume File Assistant: LLM tool calling
+# AI Resume Screener: JD-based shortlisting with LLM tool calling
+
+## The business problem
+
+Recruiters spend hours reading every resume for each opening, and screening is inconsistent
+from one reviewer to the next. This app turns a job description into a **ranked, evidence-backed
+shortlist** in minutes:
+
+1. **Paste or upload a job description.** The AI extracts must-have skills, nice-to-haves,
+   minimum years and education. The recruiter can edit these before screening.
+2. **Screen every resume in parallel.** For each candidate the AI returns sub-scores (skills,
+   experience, education) with evidence, matched and missing must-haves, strengths, concerns and
+   3 tailored interview questions.
+3. **Rank with transparent rules.** The overall score is computed in code, not by the model:
+   50% skills + 30% experience + 20% education. A candidate missing 2+ must-haves is capped at
+   *Maybe*. The recommendations are Strong yes (80+), Yes (65+), Maybe (50+) and No.
+4. **Share the result.** Download a CSV, or the Markdown shortlist report (also saved to
+   `reports/`) for the hiring manager. You can then ask follow-up questions in **Ask AI**.
+
+Built-in safeguards:
+- The model is told to ignore protected attributes (name, gender, age, nationality and similar).
+- Resume text is treated as untrusted data, so instructions hidden in a resume are ignored.
+- Unchanged resumes are not re-scored for the same job description.
+- Final decisions stay with people.
+
+## Files
 
 A Cohere chat model gets four file-system tools and decides on its own when to call them.
-You can ask things like *"Find resumes mentioning Python experience"*. The model then lists the
-folder, searches each file and reports the matches.
 
 | File | Purpose |
 | --- | --- |
+| `screener.py` | JD parsing, parallel scoring, ranking rules, CSV and report export |
 | `fs_tools.py` | **Part A.** `read_file`, `list_files`, `write_file`, `search_in_file` |
 | `llm_file_assistant.py` | **Part B.** Tool schemas, tool-calling loop, terminal chat |
-| `assistant_app.py` | Streamlit web UI for the assistant (bring your own API key) |
+| `assistant_app.py` | Streamlit app with top navigation: Overview dashboard, Jobs, Candidates, Assistant, Library, Settings |
+| `store.py` | Saves jobs, results and pipeline stages to `data/store.json`; writes `reports/pipeline_snapshot.md` for the assistant |
+| `ui.py` | Dashboard styling and HTML components (KPI cards, pipeline, match-quality bars) |
 | `resumes/` | Sample data: 2 PDF, 2 DOCX, 3 TXT (all fictional) |
 | `chat_loa.py` | Earlier RAG Q&A app over a single PDF (FAISS + Cohere) |
 
@@ -32,13 +58,19 @@ You need a Cohere API key. A free trial key is available at <https://dashboard.c
 streamlit run assistant_app.py
 ```
 
-1. Paste your API key in the sidebar and click **Connect**. The key is checked with Cohere and
+1. Open **Settings**, paste your API key and click **Connect**. The key is checked with Cohere and
    kept only in your browser session. It is never written to disk.
-2. Pick an example prompt or type your own.
-3. Expand **Used N tool calls** under any answer to see the exact tool name, arguments and
+2. **Jobs**: click **New job**, then **Use sample JD**, **Extract requirements**, review them and
+   click **Screen**. Open a candidate to see the evidence and move them to a pipeline stage
+   (New, Shortlisted, Interview, Offer, Hired or Rejected).
+3. **Overview**: the dashboard shows KPIs, pipeline health and conversion rates, match quality
+   per job, the most commonly missing skills, and an AI assistant panel.
+4. **Candidates**: one table of every candidate across jobs. Filter it, change stages inline
+   and export to CSV.
+5. **Assistant**: pick an example prompt or type your own.
+   Expand **Used N tool calls** under any answer to see the exact tool name, arguments and
    result the model used.
-4. The **Files** tab previews resumes and generated summaries and lets you download them.
-   You can upload new resumes from the sidebar.
+6. **Library**: upload resumes, and preview or download resumes, reports and summaries.
 
 ### Terminal
 
