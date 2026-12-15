@@ -11,7 +11,7 @@ library against them. Code (not the model) ranks the candidates. The recruiter t
 candidates through a pipeline, and an AI assistant answers questions using file tools.
 
 - **Live:** https://shortlist-ai-assistant.streamlit.app/ (Streamlit Community Cloud, deploys from `main`)
-- **Repo:** https://github.com/Singamchetty/resume_screener (branch `main`)
+- **Repo:** https://github.com/Singamchetty/shortlist-ai-assistant (branch `main`)
 - **Business problem:** manual resume screening is slow and inconsistent between reviewers. The
   app gives a ranked, evidence-backed shortlist with interview questions in minutes.
 
